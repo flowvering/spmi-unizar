@@ -24,7 +24,6 @@ nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);marg
 nav button{border:0;background:none;border-bottom:3px solid transparent;border-radius:0;color:var(--mute)}
 nav button[aria-current=true]{color:var(--fg);border-color:var(--acc)}
 .note{background:var(--warnbg);color:var(--warn);padding:10px 12px;border-radius:6px;margin-bottom:12px}
-.note.info{background:var(--ibg);color:var(--ifg)}
 .split{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}
 aside{display:flex;flex-direction:column;gap:2px}
 aside .grp{font-weight:600;font-size:12px;color:var(--mute);margin:10px 0 2px}
@@ -36,14 +35,12 @@ aside button[aria-current=true]{background:var(--soft)}
 .head .n{font-weight:600;font-variant-numeric:tabular-nums;min-width:22px}
 .head .t{flex:1;min-width:0;overflow-wrap:anywhere}.head .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .chip{font-size:11px;font-weight:600;border:1px solid currentColor;border-radius:99px;padding:1px 8px;white-space:nowrap;color:var(--mute)}
-.chip.ok{color:var(--ok)}.chip.no{color:var(--no)}.chip.warn{color:var(--warn)}.chip.adm{color:var(--ifg);background:var(--ibg);border-color:var(--ifg)}
+.chip.ok{color:var(--ok)}.chip.no{color:var(--no)}.chip.warn{color:var(--warn)}
 .body{border-top:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px}
 .pre{white-space:pre-wrap;overflow-wrap:anywhere}
 dl{margin:0;display:grid;gap:10px}dt{font-size:12px;font-weight:600;color:var(--mute)}dd{margin:2px 0 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.three{display:grid;grid-template-columns:1fr 2fr 1fr;gap:10px}
 .form{background:var(--soft);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px}
-.form.adm{background:var(--ibg)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
@@ -55,26 +52,16 @@ dl{margin:0;display:grid;gap:10px}dt{font-size:12px;font-weight:600;color:var(--
 .tahap h3{display:flex;gap:8px;align-items:center}
 nav button{display:flex;gap:7px;align-items:center}
 .subm{margin-bottom:12px}.subm button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
-.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.badge-adm{background:var(--ifg);color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:5px}
-.modal-bg{position:fixed;inset:0;background:rgba(20,35,29,0.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
-.modal{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,0.18)}
-@media(max-width:760px){.cycle{grid-template-columns:minmax(0,1fr)}.head{flex-wrap:wrap}.head .t{flex-basis:calc(100% - 40px)}.head .row{margin-left:34px}.split,.two,.three,.picks{grid-template-columns:minmax(0,1fr)}aside{display:none}.mobsel{display:flex;margin-bottom:12px}}
+@media(max-width:760px){.cycle{grid-template-columns:minmax(0,1fr)}.head{flex-wrap:wrap}.head .t{flex-basis:calc(100% - 40px)}.head .row{margin-left:34px}.split,.two,.picks{grid-template-columns:minmax(0,1fr)}aside{display:none}.mobsel{display:flex;margin-bottom:12px}}
 </style>
 <div class="wrap">
-<div class="topbar">
-  <div>
-    <h1>Pelaporan Standar Mutu Fakultas</h1>
-    <div class="mute">Universitas Islam Al-Azhar (UNIZAR) · Sistem Penjaminan Mutu Internal</div>
-  </div>
-  <div id="admin-status"></div>
-</div>
+<h1>Pelaporan Standar Mutu Fakultas</h1>
+<div class="mute">Universitas Islam Al-Azhar (UNIZAR) · Sistem Penjaminan Mutu Internal</div>
 <div class="picks"><label>Fakultas<select id="fak"></select></label><label>Program studi<select id="prd"></select></label><label>Tahun laporan<select id="thn"></select></label></div>
 <nav id="tabs"></nav>
 <div id="notes"></div>
 <main id="main">Memuat standar…</main>
 </div>
-<div id="modal-root"></div>
 <div id="toast" role="status" hidden></div>
 <script>
 (async()=>{
@@ -104,23 +91,16 @@ const F={p:'Pernyataan standar',i:'Indikator',u:'Ukuran',t:'Target'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pref={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
-let BASE_INIT;
+let BASE;
 
-try{BASE_INIT=window.__DATA__||await (await fetch('data.json')).json()}catch{$('#main').textContent='Data standar gagal dimuat. Muat ulang halaman.';return}
+try{BASE=window.__DATA__||await (await fetch('data.json')).json()}catch{$('#main').textContent='Data standar gagal dimuat. Muat ulang halaman.';return}
 
-const DEFAULT_PIN='unizar2026';
-let isAdmin=pref.get('isAdmin')==='1';
-let showPinModal=false, pinInput='', showAddUniv=false, adminPassChange=false;
-
-let fak=FAK[pref.get('fak')]?pref.get('fak'):'FT', thn=pref.get('thn')||'2026', prd='', tab='lapor', std=BASE_INIT[0].std, open=null, q='', confirmDel=null, editAdd=null;
-let S={lap:{},ubah:{},plus:{},meta:{}}, UNIV={ubah:{},plus:{},hapus:{},cfg:{}}, drafts={}, db=null, dl=null, unsubs=[], unsubsUniv=[], pending=false, loaded=false, dbErr='';
+let fak=FAK[pref.get('fak')]?pref.get('fak'):'FT', thn=pref.get('thn')||'2026', prd='', tab='lapor', std=BASE[0].std, open=null, q='', confirmDel=null, editAdd=null;
+let S={lap:{},ubah:{},plus:{},meta:{}}, drafts={}, db=null, dl=null, unsubs=[], pending=false, loaded=false, dbErr='';
 const local=()=>{try{return JSON.parse(pref.get('simpanan')||'{}')}catch{return {}}};
 let mem=local();
 const paths=(f=fak,y=thn,p=prd)=>({lap:`laporan/${unit(f,p)}-${y}/butir`,ubah:`penyesuaian/${f}/butir`,plus:`tambahan/${f}/butir`,meta:`identitas/${unit(f,p)}-${y}/data`});
-const univPaths={ubah:'universitas/standar/ubah',plus:'universitas/standar/plus',hapus:'universitas/standar/hapus',cfg:'universitas/config/admin'};
-
 async function readCol(path){ if(!db) return {...(mem[path]||{})}; const s=await db.collection(path).get(); return Object.fromEntries(s.docs.map(d=>[d.id,d.data()])) }
-
 async function write(kind,id,val){
   const path=paths()[kind];
   try{
@@ -130,31 +110,6 @@ async function write(kind,id,val){
     return true;
   }catch(e){toast(e.code==='invalid_argument'?'Gagal disimpan: akun Anda hanya bisa melihat.':'Gagal disimpan. Coba lagi.');return false}
 }
-
-async function writeUniv(kind,id,val){
-  const path=univPaths[kind];
-  try{
-    if(db){const r=db.collection(path).doc(id); val?await r.set(val):await r.delete()}
-    else{(mem[path]??={}); val?mem[path][id]=val:delete mem[path][id]; if(!pref.set('simpanan',JSON.stringify(mem))) toast('Browser menolak menyimpan. Unduh cadangan agar data tidak hilang.')}
-    if(val)UNIV[kind][id]=val; else delete UNIV[kind][id];
-    return true;
-  }catch(e){toast('Gagal menyimpan standar universitas. Coba lagi.');return false}
-}
-
-function loadUniv(){
-  unsubsUniv.forEach(u=>u());unsubsUniv=[];
-  if(!db){
-    for(const k in univPaths) UNIV[k]={...(mem[univPaths[k]]||{})};
-    return;
-  }
-  for(const k in univPaths){
-    unsubsUniv.push(db.collection(univPaths[k]).onSnapshot(s=>{
-      UNIV[k]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
-      refresh();
-    }));
-  }
-}
-
 function load(){
   unsubs.forEach(u=>u());unsubs=[];S={lap:{},ubah:{},plus:{},meta:{}};drafts={};open=null;editAdd=null;confirmDel=null;
   const P=paths();
@@ -167,22 +122,9 @@ const typing=()=>$('#main').contains(document.activeElement)&&/INPUT|TEXTAREA|SE
 function refresh(){if(typing())pending=true;else render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!typing()){pending=false;render()}},250));
 
-/* standar universitas aktif = BASE_INIT + override admin universitas (UNIV.ubah) + tambahan universitas (UNIV.plus) - dihapus (UNIV.hapus) */
-function univBase(){
-  const list=[];
-  for(const b of BASE_INIT){
-    if(UNIV.hapus[b.id]) continue;
-    const o=UNIV.ubah[b.id];
-    list.push(o?{...b,...o,id:b.id,univAsli:b,univDiubah:true}:b);
-  }
-  const extra=Object.entries(UNIV.plus).sort((a,b)=>(a[1].dibuat||0)-(b[1].dibuat||0)).map(([id,v])=>({...v,id,univTambahan:true}));
-  return list.concat(extra);
-}
-
-/* butir efektif = standar universitas aktif + penyesuaian fakultas + tambahan fakultas */
+/* butir efektif = standar universitas + penyesuaian fakultas + tambahan fakultas */
 function items(st=S){
-  const ub=univBase();
-  const a=ub.map(b=>{const o=st.ubah[b.id];return o?{...b,...o,id:b.id,asli:b,diubah:true}:b});
+  const a=BASE.map(b=>{const o=st.ubah[b.id];return o?{...b,...o,id:b.id,asli:b,diubah:true}:b});
   const x=Object.entries(st.plus).sort((m,n)=>(m[1].dibuat||0)-(n[1].dibuat||0)).map(([id,v],n)=>({...v,id,no:'+'+(n+1),tambahan:true}));
   return a.concat(x);
 }
@@ -212,138 +154,16 @@ ${Object.entries(F).map(([k,l])=>field(x.id,k,l,x[k])).join('')}${field(x.id,'al
 <div class="row"><button class="pri" data-a="saveEdit" data-id="${x.id}">Simpan penyesuaian</button>${x.diubah?`<button class="bad" data-a="reset" data-id="${x.id}">${confirmDel===x.id?'Klik lagi untuk mengembalikan':'Kembalikan ke standar universitas'}</button>`:''}</div></div>
 ${x.raw?view(x.asli||x):''}`}
 
-function adminEditForm(x){
-  const kv=drafts[x.id]?.kat??x.kat??'Pendidikan';
-  return `<div class="form adm">
-  <div class="row" style="justify-content:space-between">
-    <div><h3>Edit Standar Universitas (Admin BPM/Universitas)</h3><small class="mute">Perubahan ini berlaku global sebagai standar induk universitas untuk seluruh fakultas & prodi.</small></div>
-    <span class="chip adm">ID: ${esc(x.id)}</span>
-  </div>
-  <div class="three">
-    <label>Kelompok<select id="kat-${x.id}" data-d="${x.id}" data-k="kat">${KAT.map(k=>`<option${k===kv?' selected':''}>${k}</option>`).join('')}</select></label>
-    ${field(x.id,'std','Nama Standar',x.std,false)}
-    ${field(x.id,'no','No. Butir',x.no,false)}
-  </div>
-  ${field(x.id,'kode','Kode Standar (misal STD/SPMI-UNIZAR/A-01)',x.kode,false)}
-  ${Object.entries(F).map(([k,l])=>field(x.id,k,l,x[k])).join('')}
-  ${field(x.id,'s','Strategi Pelaksanaan (opsional)',x.s)}
-  ${field(x.id,'pj','Penanggung Jawab (opsional)',x.pj,false)}
-  <div class="row">
-    <button class="pri" data-a="saveUniv" data-id="${x.id}">Simpan Standar Universitas</button>
-    ${x.univDiubah?`<button class="bad" data-a="resetUniv" data-id="${x.id}">${confirmDel==='u_'+x.id?'Klik lagi untuk mereset':'Reset ke Bawaan Dokumen'}</button>`:''}
-    <button class="bad" data-a="delUniv" data-id="${x.id}">${confirmDel==='delu_'+x.id?'Klik lagi untuk menghapus permanen':'Hapus Butir dari Universitas'}</button>
-  </div>
-</div>
-${x.raw?`<details><summary>Teks asli bawaan dokumen universitas</summary><div class="pre mute">${esc(x.raw)}</div></details>`:''}`;
-}
-
 function listView(){
   const all=items(),gs=groups(all);
-  if(!all.some(x=>x.std===std)&&all.length)std=all[0].std;
+  if(!all.some(x=>x.std===std))std=BASE[0].std;
   const side=gs.map(([k,ss])=>`<div class="grp">${k}</div>`+ss.map(s=>{const a=all.filter(x=>x.std===s&&!x.na);return `<button data-a="std" data-id="${esc(s)}" aria-current="${s===std&&!q}"><span>${esc(s.replace(/^Standar /,''))}</span><small class="mute">${tahap?a.filter(x=>done(x,S.lap[x.id],tahap)).length+'/'+a.length:a.length}</small></button>`}).join('')).join('');
   const mob=`<label class="mobsel">Standar<select id="mstd">${gs.map(([k,ss])=>`<optgroup label="${k}">${ss.map(s=>`<option${s===std?' selected':''}>${esc(s)}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
-  const base=all.filter(x=>q?(x.p+' '+x.i+' '+x.kode+' '+x.std+' '+x.id).toLowerCase().includes(q.toLowerCase()):x.std===std);
+  const base=all.filter(x=>q?(x.p+' '+x.i+' '+x.kode+' '+x.std).toLowerCase().includes(q.toLowerCase()):x.std===std);
   const list=tab==='lapor'&&tahap>0&&belum?base.filter(x=>!x.na&&!done(x,S.lap[x.id],tahap)):base;
-  const rows=list.map(x=>{const r=S.lap[x.id],o=open===x.id,s=ST[r?.status||''];return `<div class="item"><button class="head" data-a="open" data-id="${x.id}" aria-expanded="${o}"><span class="n">${esc(x.no)}</span><span class="t"><span class="tx">${esc(x.p)}</span><small class="mute">${esc(x.kode||'Tanpa kode')}${q?' · '+esc(x.std):''}</small><br>${steps(x,r)}</span><span class="row" style="justify-content:flex-end">${x.univTambahan?'<span class="chip adm">Baru (Univ)</span>':''}${x.univDiubah?'<span class="chip adm">Diubah Univ</span>':''}${x.tambahan?'<span class="chip warn">Tambahan fakultas</span>':''}${x.diubah?'<span class="chip warn">Disesuaikan</span>':''}${x.na?'<span class="chip">Tidak berlaku</span>':`<span class="chip ${s[1]}">${s[0]}</span>`}</span></button>${o?`<div class="body">${tab==='edit'?(x.tambahan?`${view(x)}<div class="row"><button class="pri" data-a="editAdd" data-id="${x.id}">Ubah standar tambahan</button></div>`:editForm(x)):(x.na?`<div>Butir ini ditandai tidak berlaku untuk fakultas ini${x.alasan?': '+esc(x.alasan):'.'}</div>${view(x)}`:reportForm(x))}</div>`:''}</div>`}).join('');
+  const rows=list.map(x=>{const r=S.lap[x.id],o=open===x.id,s=ST[r?.status||''];return `<div class="item"><button class="head" data-a="open" data-id="${x.id}" aria-expanded="${o}"><span class="n">${x.no}</span><span class="t"><span class="tx">${esc(x.p)}</span><small class="mute">${esc(x.kode||'Tanpa kode')}${q?' · '+esc(x.std):''}</small><br>${steps(x,r)}</span><span class="row" style="justify-content:flex-end">${x.tambahan?'<span class="chip warn">Tambahan fakultas</span>':''}${x.diubah?'<span class="chip warn">Disesuaikan</span>':''}${x.na?'<span class="chip">Tidak berlaku</span>':`<span class="chip ${s[1]}">${s[0]}</span>`}</span></button>${o?`<div class="body">${tab==='edit'?(x.tambahan?`${view(x)}<div class="row"><button class="pri" data-a="editAdd" data-id="${x.id}">Ubah standar tambahan</button></div>`:editForm(x)):(x.na?`<div>Butir ini ditandai tidak berlaku untuk fakultas ini${x.alasan?': '+esc(x.alasan):'.'}</div>${view(x)}`:reportForm(x))}</div>`:''}</div>`}).join('');
   const berlaku=all.filter(x=>!x.na),terisi=berlaku.filter(x=>done(x,S.lap[x.id],tahap)).length;
   return `<div class="row" style="margin-bottom:12px"><div style="flex:1;min-width:200px"><input id="cari" placeholder="Cari kata atau kode di semua standar" value="${esc(q)}" aria-label="Cari butir"></div><span class="mute">${tahap?`${terisi} dari ${berlaku.length} butir sudah mengisi ${PP[tahap].l.toLowerCase()}`:`${berlaku.length} butir berlaku`}</span>${tahap?`<label style="flex-direction:row;align-items:center"><input type="checkbox" id="belum" style="width:auto"${belum?' checked':''}> Hanya yang belum diisi</label>`:''}</div>
-  <div class="split"><aside>${side}</aside><section>${mob}<h2 style="margin-bottom:10px">${q?`Hasil pencarian (${list.length})`:esc(std)}</h2>${rows||'<p class="mute">Tidak ada butir yang cocok.</p>'}</section></div>`;
-}
-
-function adminUnivView(){
-  if(!isAdmin){
-    return `<div class="panel" style="max-width:460px;margin:20px auto">
-      <h2>Akses Admin Standar Universitas</h2>
-      <p class="mute">Menu ini khusus Administrator / Badan Penjaminan Mutu (BPM) untuk mengubah, menambah, atau menghapus standar induk universitas yang berlaku untuk semua fakultas.</p>
-      <label>Masukkan PIN / Sandi Admin<input type="password" id="pin-inline" placeholder="Masukkan sandi admin..." value="${esc(pinInput)}"></label>
-      <div class="row">
-        <button class="pri" data-a="loginAdminInline">Masuk Mode Admin</button>
-      </div>
-      <small class="mute">Sandi bawaan sistem: <code>unizar2026</code> (dapat diubah setelah masuk).</small>
-    </div>`;
-  }
-
-  const ub=univBase(), gs=groups(ub);
-  if(!ub.some(x=>x.std===std)&&ub.length) std=ub[0].std;
-  const names=[...new Set(ub.map(x=>x.std))];
-  const ubahCount=Object.keys(UNIV.ubah).length, plusCount=Object.keys(UNIV.plus).length, hapusCount=Object.keys(UNIV.hapus).length;
-
-  const newForm = showAddUniv ? `<div class="panel" style="border-color:var(--ifg);background:var(--ibg)">
-    <div class="row" style="justify-content:space-between">
-      <h2>Tambah Butir Standar Universitas Baru</h2>
-      <button data-a="toggleAddUniv">Tutup Form</button>
-    </div>
-    <div class="three">
-      <label>Kelompok<select id="kat-unew" data-d="unew" data-k="kat">${KAT.map(k=>`<option${k===(drafts.unew?.kat||'Pendidikan')?' selected':''}>${k}</option>`).join('')}</select></label>
-      <label>Nama Standar (pilih atau ketik baru)<input id="std-unew" data-d="unew" data-k="std" list="univstdlist" value="${esc(drafts.unew?.std??'')}"><datalist id="univstdlist">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
-      ${field('unew','no','Nomor Butir (angka)',drafts.unew?.no??'',false)}
-    </div>
-    ${field('unew','kode','Kode Standar (misal STD/SPMI-UNIZAR/A-01)',drafts.unew?.kode??'',false)}
-    ${Object.entries(F).map(([k,l])=>field('unew',k,l,drafts.unew?.[k]??'')).join('')}
-    ${field('unew','s','Strategi Pelaksanaan (opsional)',drafts.unew?.s??'')}
-    ${field('unew','pj','Penanggung Jawab (opsional)',drafts.unew?.pj??'',false)}
-    <div class="row">
-      <button class="pri" data-a="saveNewUniv">Simpan Butir Baru ke Standar Universitas</button>
-      <button data-a="toggleAddUniv">Batal</button>
-    </div>
-  </div>` : '';
-
-  const passBox = adminPassChange ? `<div class="panel" style="border-color:var(--ifg)">
-    <h3>Ubah Sandi Admin Universitas</h3>
-    <div class="two">
-      <label>Sandi Admin Baru<input type="password" id="new-admin-pin" placeholder="Minimal 4 karakter"></label>
-      <label>Konfirmasi Sandi Baru<input type="password" id="conf-admin-pin" placeholder="Ulangi sandi baru"></label>
-    </div>
-    <div class="row">
-      <button class="pri" data-a="saveAdminPin">Simpan Sandi Baru</button>
-      <button data-a="togglePassChange">Batal</button>
-    </div>
-  </div>` : '';
-
-  const side=gs.map(([k,ss])=>`<div class="grp">${k}</div>`+ss.map(s=>{const a=ub.filter(x=>x.std===s);return `<button data-a="std" data-id="${esc(s)}" aria-current="${s===std&&!q}"><span>${esc(s.replace(/^Standar /,''))}</span><small class="mute">${a.length}</small></button>`}).join('')).join('');
-  const mob=`<label class="mobsel">Standar<select id="mstd">${gs.map(([k,ss])=>`<optgroup label="${k}">${ss.map(s=>`<option${s===std?' selected':''}>${esc(s)}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
-  const list=ub.filter(x=>q?(x.p+' '+x.i+' '+x.kode+' '+x.std+' '+x.id).toLowerCase().includes(q.toLowerCase()):x.std===std);
-
-  const rows=list.map(x=>{
-    const o=open===x.id;
-    return `<div class="item">
-      <button class="head" data-a="open" data-id="${x.id}" aria-expanded="${o}">
-        <span class="n">${esc(x.no)}</span>
-        <span class="t"><span class="tx">${esc(x.p)}</span><small class="mute">${esc(x.kode||'Tanpa kode')}${q?' · '+esc(x.std):''}</small></span>
-        <span class="row" style="justify-content:flex-end">
-          ${x.univTambahan?'<span class="chip adm">Ditambahkan Admin</span>':''}
-          ${x.univDiubah?'<span class="chip adm">Diedit Admin</span>':''}
-          <span class="chip">${o?'Tutup':'Edit'}</span>
-        </span>
-      </button>
-      ${o?`<div class="body">${adminEditForm(x)}</div>`:''}
-    </div>`;
-  }).join('');
-
-  return `<div class="panel">
-    <div class="row" style="justify-content:space-between">
-      <div>
-        <h2>Manajemen Standar Universitas (Admin)</h2>
-        <small class="mute">Total ${ub.length} butir aktif · ${ubahCount} diubah, ${plusCount} ditambahkan, ${hapusCount} dihapus dari dokumen awal.</small>
-      </div>
-      <div class="row">
-        <button class="pri" data-a="toggleAddUniv">${showAddUniv?'Tutup Form Tambah':'+ Tambah Butir Standar'}</button>
-        <button data-a="exportUniv">Unduh JSON Standar Universitas</button>
-        <label style="display:inline-flex;flex-direction:row;align-items:center;margin:0">
-          <span class="btn-like" style="font:600 13px var(--body);border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:8px 14px;cursor:pointer">Impor JSON Standar<input type="file" id="imp-univ" accept=".json" style="display:none"></span>
-        </label>
-        <button data-a="togglePassChange">Ubah Sandi</button>
-        <button class="bad" data-a="logoutAdmin">Keluar Admin</button>
-      </div>
-    </div>
-    ${hapusCount>0?`<div class="row"><small class="mute">Ada ${hapusCount} butir bawaan yang dihapus.</small><button data-a="restoreDeletedUniv">${confirmDel==='restoreAll'?'Klik lagi untuk memulihkan semua butir terhapus':'Pulihkan Butir Bawaan yang Dihapus'}</button></div>`:''}
-  </div>
-  ${passBox}
-  ${newForm}
-  <div class="row" style="margin-bottom:12px">
-    <div style="flex:1;min-width:200px"><input id="cari" placeholder="Cari kata, kode, atau ID butir di standar universitas..." value="${esc(q)}" aria-label="Cari butir universitas"></div>
-    <span class="mute">${list.length} butir ditampilkan</span>
-  </div>
   <div class="split"><aside>${side}</aside><section>${mob}<h2 style="margin-bottom:10px">${q?`Hasil pencarian (${list.length})`:esc(std)}</h2>${rows||'<p class="mute">Tidak ada butir yang cocok.</p>'}</section></div>`;
 }
 
@@ -375,55 +195,17 @@ function recapView(){
   <div class="row"><button data-a="backup">Unduh cadangan</button></div><label>Pulihkan dari file cadangan (menimpa butir yang sama)<input type="file" id="imp" accept=".json"></label></div>`;
 }
 
-function renderModal(){
-  const mr=$('#modal-root');
-  if(!showPinModal){mr.innerHTML='';return}
-  mr.innerHTML=`<div class="modal-bg" data-a="closeModalBg">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdl-title">
-      <h2 id="mdl-title">Login Admin Standar Universitas</h2>
-      <p class="mute" style="margin:0">Masukkan sandi admin untuk mengelola standar induk universitas.</p>
-      <label>Sandi Admin<input type="password" id="pin-modal-input" placeholder="Masukkan sandi..." value="${esc(pinInput)}"></label>
-      <div class="row" style="justify-content:flex-end">
-        <button data-a="closeModal">Batal</button>
-        <button class="pri" data-a="submitPinModal">Masuk</button>
-      </div>
-    </div>
-  </div>`;
-  setTimeout(()=>$('#pin-modal-input')?.focus(),30);
-}
-
 function render(){
   pilihan();
-  $('#admin-status').innerHTML = isAdmin
-    ? `<div class="row"><span class="badge-adm">Mode Admin Aktif</span><button data-a="tab" data-id="admin">Kelola Standar Univ</button><button class="bad" data-a="logoutAdmin">Keluar</button></div>`
-    : `<button data-a="openAdminLogin">Admin Standar Univ</button>`;
-
-  $('#tabs').innerHTML=PP.map((p,n)=>`<button data-a="tahap" data-id="${n}" aria-current="${tab!=='rekap'&&tab!=='admin'&&tahap===n}">${dot(n)}${p.l}</button>`).join('')
-    +`<button data-a="tab" data-id="rekap" aria-current="${tab==='rekap'}"><span class="dot" style="--c:#2b4c7e" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:4px"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>Rekap &amp; Unduh</button>`
-    +`<button data-a="tab" data-id="admin" aria-current="${tab==='admin'}"><span class="dot" style="--c:#124a7c" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:4px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>Standar Universitas (Admin)</button>`;
-
-  $('#notes').innerHTML=(dbErr?`<div class="note">${dbErr}</div>`:'')
-    +(!db&&booted?'<div class="note">Mode lokal: isian hanya tersimpan di browser ini. Unduh cadangan secara berkala.</div>':'')
-    +(tab==='edit'?'<div class="note">Mode edit fakultas aktif. Buka butir untuk menyesuaikan isinya khusus fakultas ini.</div>':'')
-    +(tab==='admin'&&isAdmin?'<div class="note info">Mode Admin Universitas aktif. Perubahan di halaman ini mengubah standar induk universitas yang berlaku untuk semua fakultas.</div>':'');
-
-  $('#main').innerHTML=!loaded?'Memuat data fakultas…':(
-    tab==='admin' ? adminUnivView() :
-    (tab!=='rekap'&&tahap===0?`<div class="row subm">${[['lapor','Daftar standar'],['edit','Mode edit fakultas'],['tambah','Tambah standar fakultas']].map(([k,l])=>`<button data-a="tab" data-id="${k}" aria-current="${tab===k}">${l}</button>`).join('')}</div>`:'')
-    +(tab==='tambah'?addView():tab==='rekap'?recapView():listView())
-  );
-  renderModal();
-}
-
-function checkPin(val){
-  const activePin = UNIV.cfg?.info?.pin || DEFAULT_PIN;
-  return val === activePin;
+  $('#tabs').innerHTML=PP.map((p,n)=>`<button data-a="tahap" data-id="${n}" aria-current="${tab!=='rekap'&&tahap===n}">${dot(n)}${p.l}</button>`).join('')+`<button data-a="tab" data-id="rekap" aria-current="${tab==='rekap'}"><span class="dot" style="--c:#2b4c7e" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:4px"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>Rekap &amp; Unduh</button>`;
+  $('#notes').innerHTML=(dbErr?`<div class="note">${dbErr}</div>`:'')+(!db&&booted?'<div class="note">Mode lokal: isian hanya tersimpan di browser ini. Unduh cadangan secara berkala.</div>':'')+(tab==='edit'?'<div class="note">Mode edit aktif. Buka butir untuk mengganti isinya sesuai kebutuhan fakultas.</div>':'');
+  $('#main').innerHTML=!loaded?'Memuat data fakultas…':(tab!=='rekap'&&tahap===0?`<div class="row subm">${[['lapor','Daftar standar'],['edit','Mode edit'],['tambah','Tambah standar']].map(([k,l])=>`<button data-a="tab" data-id="${k}" aria-current="${tab===k}">${l}</button>`).join('')}</div>`:'')+(tab==='tambah'?addView():tab==='rekap'?recapView():listView());
 }
 
 async function save(name,data){if(dl){try{await dl.save({filename:name,data})}catch(e){if(e.code!=='declined')toast('File tidak bisa diunduh di tampilan ini.')}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 const HEAD=['No','Kelompok','Standar','Kode','Pernyataan','Indikator','Ukuran','Target','Keterangan butir','P1 Penetapan (dasar)','P2 Pelaksanaan: realisasi','P2 Pelaksanaan: bukti','E Evaluasi: status','E Evaluasi: analisis','P4 Pengendalian: tindakan','P4 Penanggung jawab','P4 Tenggat','P5 Peningkatan'];
-const table=()=>items().map(x=>{const r=x.na?{}:S.lap[x.id]||{};return [x.no,x.kat,x.std,x.kode,x.p,x.i,x.u,x.t,[x.univTambahan&&'Standar baru universitas',x.univDiubah&&'Diubah universitas',x.tambahan&&'Tambahan fakultas',x.diubah&&'Disesuaikan fakultas',x.na&&'Tidak berlaku',x.alasan].filter(Boolean).join('; '),r.dasar,r.capaian,r.bukti,x.na?'-':ST[r.status||''][0],r.kendala,r.tindak,r.pjk,r.tenggat,r.tingkat]});
+const table=()=>items().map(x=>{const r=x.na?{}:S.lap[x.id]||{};return [x.no,x.kat,x.std,x.kode,x.p,x.i,x.u,x.t,[x.tambahan&&'Tambahan fakultas',x.diubah&&'Disesuaikan',x.na&&'Tidak berlaku',x.alasan].filter(Boolean).join('; '),r.dasar,r.capaian,r.bukti,x.na?'-':ST[r.status||''][0],r.kendala,r.tindak,r.pjk,r.tenggat,r.tingkat]});
 const clean=(o)=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='string'?v.slice(0,20000):v]));
 
 const A={
@@ -436,138 +218,31 @@ const A={
  async saveEdit(id){const x=items().find(i=>i.id===id),d={...x,...drafts[id]};const o={};for(const k of [...Object.keys(F),'alasan'])o[k]=d[k]||'';o.na=!!d.na;if(!o.p.trim())return toast('Pernyataan standar tidak boleh kosong');if(await write('ubah',id,clean(o))){delete drafts[id];toast('Penyesuaian disimpan');render()}},
  async reset(id){if(confirmDel!==id){confirmDel=id;return render()}if(await write('ubah',id,null)){delete drafts[id];confirmDel=null;toast('Dikembalikan ke standar universitas');render()}},
  async saveAdd(){const d={kat:'Tambahan',...(editAdd?S.plus[editAdd]:{}),...drafts.baru};for(const k of ['std','p','i','t'])if(!String(d[k]||'').trim())return toast('Isi nama standar, pernyataan, indikator, dan target');
-   d.std=d.std.trim();const same=univBase().find(b=>b.std.toLowerCase()===d.std.toLowerCase());if(same){d.std=same.std;d.kat=same.kat}
+   d.std=d.std.trim();const same=BASE.find(b=>b.std.toLowerCase()===d.std.toLowerCase());if(same){d.std=same.std;d.kat=same.kat}
    const other=Object.entries(S.plus).find(([k,v])=>k!==editAdd&&v.std.toLowerCase()===d.std.toLowerCase());if(other){d.std=other[1].std;d.kat=other[1].kat}
    d.dibuat??=Date.now();const id=editAdd||'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);const was=!!editAdd;if(await write('plus',id,clean(d))){delete drafts.baru;editAdd=null;toast(was?'Perubahan disimpan':'Standar ditambahkan');render()}},
  editAdd(id){editAdd=id;delete drafts.baru;tahap=0;tab='tambah';render();scrollTo(0,0)},
  cancelAdd(){editAdd=null;delete drafts.baru;render()},
  async del(id){if(confirmDel!==id){confirmDel=id;return render()}if(await write('plus',id,null)){await write('lap',id,null);confirmDel=null;if(editAdd===id){editAdd=null;delete drafts.baru}toast('Standar tambahan dihapus');render()}},
  async saveMeta(){if(await write('meta','info',clean({...S.meta.info,...drafts.meta}))){delete drafts.meta;toast('Identitas disimpan');render()}},
-
- /* Admin Universitas Actions */
- openAdminLogin(){pinInput='';showPinModal=true;render()},
- closeModal(){showPinModal=false;pinInput='';render()},
- submitPinModal(){
-   const val=$('#pin-modal-input')?.value??pinInput;
-   if(checkPin(val)){isAdmin=true;pref.set('isAdmin','1');showPinModal=false;pinInput='';tab='admin';open=null;toast('Berhasil masuk Mode Admin');render()}
-   else{toast('Sandi admin salah')}
- },
- loginAdminInline(){
-   const val=$('#pin-inline')?.value??pinInput;
-   if(checkPin(val)){isAdmin=true;pref.set('isAdmin','1');pinInput='';open=null;toast('Berhasil masuk Mode Admin');render()}
-   else{toast('Sandi admin salah')}
- },
- logoutAdmin(){isAdmin=false;pref.set('isAdmin','0');showAddUniv=false;adminPassChange=false;if(tab==='admin')tab='lapor';open=null;toast('Keluar dari Mode Admin');render()},
- toggleAddUniv(){showAddUniv=!showAddUniv;delete drafts.unew;render()},
- togglePassChange(){adminPassChange=!adminPassChange;render()},
- async saveAdminPin(){
-   const p1=$('#new-admin-pin')?.value||'', p2=$('#conf-admin-pin')?.value||'';
-   if(p1.length<4) return toast('Sandi baru minimal 4 karakter');
-   if(p1!==p2) return toast('Konfirmasi sandi tidak cocok');
-   if(await writeUniv('cfg','info',{pin:p1,diubah:Date.now()})){adminPassChange=false;toast('Sandi admin berhasil diperbarui');render()}
- },
- async saveUniv(id){
-   const x=univBase().find(i=>i.id===id); if(!x) return;
-   const d={...x,...drafts[id]};
-   if(!String(d.p||'').trim()) return toast('Pernyataan standar tidak boleh kosong');
-   if(!String(d.std||'').trim()) return toast('Nama standar tidak boleh kosong');
-   const payload={
-     kat:d.kat||x.kat||'Pendidikan',
-     std:String(d.std).trim(),
-     kode:String(d.kode||'').trim(),
-     no:isNaN(Number(d.no))||String(d.no).trim()===''?d.no:Number(d.no),
-     p:d.p||'',
-     i:d.i||'',
-     u:d.u||'',
-     t:d.t||'',
-     s:d.s||'',
-     pj:d.pj||'',
-     diubah:Date.now()
-   };
-   const isCustom=!!UNIV.plus[id];
-   const ok=isCustom
-     ? await writeUniv('plus',id,clean({...UNIV.plus[id],...payload}))
-     : await writeUniv('ubah',id,clean(payload));
-   if(ok){delete drafts[id];std=payload.std;toast('Standar universitas disimpan');render()}
- },
- async resetUniv(id){
-   if(confirmDel!=='u_'+id){confirmDel='u_'+id;return render()}
-   if(await writeUniv('ubah',id,null)){delete drafts[id];confirmDel=null;toast('Standar dikembalikan ke bawaan dokumen');render()}
- },
- async delUniv(id){
-   if(confirmDel!=='delu_'+id){confirmDel='delu_'+id;return render()}
-   const isCustom=!!UNIV.plus[id];
-   const ok=isCustom
-     ? await writeUniv('plus',id,null)
-     : await writeUniv('hapus',id,{dihapus:Date.now()});
-   if(ok){
-     if(!isCustom) await writeUniv('ubah',id,null);
-     delete drafts[id];confirmDel=null;open=null;toast('Butir standar dihapus dari daftar universitas');render()
-   }
- },
- async restoreDeletedUniv(){
-   if(confirmDel!=='restoreAll'){confirmDel='restoreAll';return render()}
-   for(const id of Object.keys(UNIV.hapus)){await writeUniv('hapus',id,null)}
-   confirmDel=null;toast('Semua butir bawaan yang dihapus telah dipulihkan');render()
- },
- async saveNewUniv(){
-   const d={kat:'Pendidikan',...(drafts.unew||{})};
-   if(!String(d.std||'').trim()||!String(d.p||'').trim()){return toast('Nama standar dan pernyataan standar wajib diisi')}
-   const existing=univBase().filter(b=>b.std.toLowerCase()===String(d.std).trim().toLowerCase());
-   const nextNo=String(d.no||'').trim()!==''?(isNaN(Number(d.no))?d.no:Number(d.no)):(existing.length+1);
-   const id='U_ADM_'+Date.now().toString(36).toUpperCase();
-   const payload={
-     kat:d.kat||'Pendidikan',
-     std:String(d.std).trim(),
-     kode:String(d.kode||'').trim(),
-     no:nextNo,
-     p:d.p||'',
-     i:d.i||'',
-     u:d.u||'',
-     t:d.t||'',
-     s:d.s||'',
-     pj:d.pj||'',
-     dibuat:Date.now()
-   };
-   if(await writeUniv('plus',id,clean(payload))){
-     delete drafts.unew;showAddUniv=false;std=payload.std;toast('Butir baru ditambahkan ke standar universitas');render()
-   }
- },
- exportUniv(){
-   save('standar-universitas-unizar.json',JSON.stringify({app:'standar-universitas-unizar',exportedAt:new Date().toISOString(),ubah:UNIV.ubah,plus:UNIV.plus,hapus:UNIV.hapus},null,2));
- },
-
- csv(){const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};save(`laporan-${unit(fak,prd)}-${thn}.csv`,'﻿'+[HEAD,...table()].map(r=>r.map(cell).join(',')).join('
-'))},
- html(){const m=S.meta.info||{},c=stat(items(),S.lap);let last='';const body=table().map(r=>{const h=r[2]!==last?`<h2>${esc(last=r[2])}</h2>`:'';return h+`<table><tr><th colspan="2">${esc(r[0])}. ${esc(r[3])}</th></tr>${HEAD.slice(4).map((l,n)=>`<tr><td width="22%"><b>${l}</b></td><td>${esc(r[n+4]||'-').replace(/
-/g,'<br>')}</td></tr>`).join('')}</table><br>`}).join('');
+ csv(){const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};save(`laporan-${unit(fak,prd)}-${thn}.csv`,'﻿'+[HEAD,...table()].map(r=>r.map(cell).join(',')).join('\r\n'))},
+ html(){const m=S.meta.info||{},c=stat(items(),S.lap);let last='';const body=table().map(r=>{const h=r[2]!==last?`<h2>${esc(last=r[2])}</h2>`:'';return h+`<table><tr><th colspan="2">${esc(r[0])}. ${esc(r[3])}</th></tr>${HEAD.slice(4).map((l,n)=>`<tr><td width="22%"><b>${l}</b></td><td>${esc(r[n+4]||'-').replace(/\n/g,'<br>')}</td></tr>`).join('')}</table><br>`}).join('');
    save(`laporan-${unit(fak,prd)}-${thn}.html`,`<!doctype html><meta charset="utf-8"><title>Laporan Standar ${esc(nama())} ${thn}</title><style>body{font:11pt Arial;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #777;padding:5px;vertical-align:top;text-align:left}</style><h1>Laporan Standar Mutu ${esc(nama())} Tahun ${thn}</h1><p>Universitas Islam Al-Azhar<br>Pelapor: ${esc(m.nama||'-')} (${esc(m.jabatan||'-')})<br>${c.isi} dari ${c.total} butir terisi; ${c.lampaui} melampaui, ${c.capai} tercapai, ${c.belum} belum tercapai.</p>${body}`)},
  async all(){const el=$('#all');el.textContent='Memuat…';try{const out=[];for(const f in FAK)for(const p of ['',...PRODI[f]]){const P=paths(f,thn,p);const [lap,ubah,plus]=await Promise.all([readCol(P.lap),readCol(P.ubah),readCol(P.plus)]);const c=stat(items({ubah,plus}),lap);out.push(`<tr><td>${p?'&emsp;'+p:'<b>Fakultas '+FAK[f]+'</b>'}</td><td>${c.isi}/${c.total}</td><td>${c.lampaui}</td><td>${c.capai}</td><td>${c.belum}</td></tr>`)}el.innerHTML=`<table><thead><tr><th>Unit</th><th>Dievaluasi</th><th>Melampaui</th><th>Tercapai</th><th>Belum</th></tr></thead><tbody>${out.join('')}</tbody></table>`}catch{el.textContent='Rekap gagal dimuat. Coba lagi.'}},
  backup(){save(`cadangan-${unit(fak,prd)}-${thn}.json`,JSON.stringify({app:'standar-fakultas',fak,prd,thn,...S}))}
 };
-
-document.addEventListener('click',e=>{
-  if(e.target.dataset?.a==='closeModalBg'){A.closeModal();return}
-  const b=e.target.closest('[data-a]');
-  if(b && A[b.dataset.a]) A[b.dataset.a](b.dataset.id);
-});
-document.addEventListener('keydown',e=>{
-  if(e.key==='Enter' && e.target.id==='pin-modal-input'){e.preventDefault();A.submitPinModal()}
-  if(e.key==='Enter' && e.target.id==='pin-inline'){e.preventDefault();A.loginAdminInline()}
-  if(e.key==='Escape' && showPinModal){A.closeModal()}
-});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.d)(drafts[t.dataset.d]??={})[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;if(t.id==='cari'){q=t.value;open=null;const p=t.selectionStart;render();const n=$('#cari');n.focus();n.setSelectionRange(p,p)}if(t.id==='pin-modal-input'||t.id==='pin-inline')pinInput=t.value});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.id)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.d)(drafts[t.dataset.d]??={})[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;if(t.id==='cari'){q=t.value;open=null;const p=t.selectionStart;render();const n=$('#cari');n.focus();n.setSelectionRange(p,p)}});
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='mstd'){std=t.value;q='';open=null;t.blur();render()}
  if(t.id==='belum'){belum=t.checked;open=null;t.blur();render()}
  if(['fak','prd','thn'].includes(t.id)){if(Object.keys(drafts).length)toast('Isian yang belum disimpan dibuang');if(t.id==='fak'){fak=t.value;prd='';pref.set('fak',fak)}else if(t.id==='prd')prd=t.value;else thn=t.value;t.blur();pilihan();pref.set('thn',thn);load()}
  if(t.id==='imp'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(d.app!=='standar-fakultas')throw 0;if(d.fak!==fak||(d.prd||'')!==prd||d.thn!==thn)return toast(`File ini untuk ${FAK[d.fak]?nama(d.fak,d.prd||''):'unit lain'}, ${d.thn}. Pilih unit dan tahun itu dahulu.`);let ok=true;for(const k of ['plus','ubah','lap','meta'])for(const [id,v] of Object.entries(d[k]||{}))if(ok&&/^[\w-]+$/.test(id))ok=await write(k,id,v);if(ok)toast('Cadangan dipulihkan');t.blur();render()}catch{toast('File cadangan tidak dikenali')}}
- if(t.id==='imp-univ'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(d.app!=='standar-universitas-unizar')throw 0;for(const k of ['ubah','plus','hapus']){for(const oldId of Object.keys(UNIV[k])){await writeUniv(k,oldId,null)}for(const [id,v] of Object.entries(d[k]||{})){if(/^[\w-]+$/.test(id))await writeUniv(k,id,v)}}toast('Standar universitas berhasil diimpor');t.blur();render()}catch{toast('File standar universitas tidak dikenali')}}
 });
 $('#thn').innerHTML=['2025','2026','2027'].map(y=>`<option>${y}</option>`).join('');
 $('#thn').value=thn;thn=$('#thn').value||'2026';$('#thn').value=thn;
 let booted=false;render();
 if(window.claude?.use){[db,dl]=await Promise.all([claude.use('db'),claude.use('downloads')])}
-booted=true;loadUniv();load();
+booted=true;load();
 })();
 </script>
